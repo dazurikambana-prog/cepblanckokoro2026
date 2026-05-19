@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saisie des Notes - CEP Blanc Kokoro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #555;
+        }
+        .actions-bar {
+            background-color: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-save { background-color: #2196F3; color: white; }
+        .btn-save:hover { background-color: #0b7dda; }
+        .btn-load { background-color: #ff9800; color: white; }
+        .btn-load:hover { background-color: #e68a00; }
+        .btn-export { background-color: #9c27b0; color: white; }
+        .btn-export:hover { background-color: #7b1fa2; }
+        .btn-import { background-color: #607d8b; color: white; }
+        .btn-import:hover { background-color: #455a64; }
+        .btn-pdf { background-color: #e91e63; color: white; }
+        .btn-pdf:hover { background-color: #c2185b; }
+        
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 40px;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13px;
+            background-color: #fff;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 5px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .name-col {
+            text-align: left;
+            min-width: 220px;
+        }
+        input[type="number"] {
+            width: 48px;
+            padding: 4px;
+            text-align: center;
+            border: 1px solid #aaa;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        input[type="number"]:focus {
+            outline: 2px solid #4CAF50;
+        }
+        input.note-danger {
+            color: #d32f2f !important;
+            background-color: #ffebee;
+            border-color: #f44336;
+        }
+        input.note-success {
+            color: #2e7d32 !important;
+            background-color: #e8f5e9;
+        }
+        .seuil-col {
+            min-width: 90px;
+            font-weight: bold;
+        }
+        .summary-tables {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .summary-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 420px;
+            overflow-x: auto;
+        }
+        .summary-box.full-width {
+            flex: 100%;
+        }
+        .summary-box h3 {
+            text-align: center;
+            margin-top: 0;
+            color: #333;
+        }
+        .summary-box th {
+            background-color: #00bcd4;
+        }
+        .sub-th {
+            background-color: #e0f7fa !important;
+            color: #00838f !important;
+            font-size: 11px;
+        }
+        .sub-th-red {
+            background-color: #ffebee !important;
+            color: #c62828 !important;
+            font-size: 11px;
+        }
+        .sub-th-green {
+            background-color: #e8f5e9 !important;
+            color: #2e7d32 !important;
+            font-size: 11px;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #f5f5f5;
+        }
+        .text-green { color: #2e7d32; }
+        .text-red { color: #d32f2f; }
+        
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: #fff;
+            z-index: 1;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        th.sticky-col {
+            z-index: 3;
+            background-color: #00bcd4;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 50px;
+            page-break-inside: avoid;
+        }
+        .signature-box {
+            text-align: center;
+            font-size: 14px;
+        }
+        .signature-title {
+            font-weight: bold;
+            margin-bottom: 60px;
+        }
+        .signature-name {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        @media print {
+            @page { 
+                size: landscape; 
+                margin: 10mm;
+            }
+            body {
+                background-color: #fff;
+                margin: 0;
+                padding: 0;
+            }
+            .actions-bar, input[type="file"] {
+                display: none !important;
+            }
+            .table-container {
+                box-shadow: none;
+                overflow: visible;
+                page-break-after: always;
+            }
+            th {
+                background-color: #4CAF50 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .summary-box th {
+                background-color: #00bcd4 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .sub-th {
+                background-color: #e0f7fa !important;
+                color: #00838f !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .sub-th-red {
+                background-color: #ffebee !important;
+                color: #c62828 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .sub-th-green {
+                background-color: #e8f5e9 !important;
+                color: #2e7d32 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            input[type="number"] {
+                border: none;
+                background: transparent;
+                padding: 0;
+                width: auto;
+            }
+            input.note-danger {
+                background-color: transparent !important;
+            }
+            input.note-success {
+                background-color: transparent !important;
+            }
+            .summary-tables {
+                page-break-inside: auto;
+            }
+            .summary-box {
+                box-shadow: none;
+                page-break-inside: avoid;
+                margin-bottom: 20px;
+            }
+            .sticky-col {
+                position: static;
+                box-shadow: none;
+            }
+            table {
+                font-size: 10px !important;
+            }
+            th, td {
+                padding: 3px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>RÉSULTATS DU CEP BLANC 2025-2026</h1>
+    <h2>CENTRE D'EXAMEN : KOKORO (COMMUNE D'OUESSE / DEPARTEMENT DES COLLINES)</h2>
+
+    <div class="actions-bar">
+        <button class="btn-save" onclick="saveToBrowser()">💾 Sauvegarder (Navigateur)</button>
+        <button class="btn-load" onclick="loadFromBrowser()">🔄 Charger (Navigateur)</button>
+        <button class="btn-export" onclick="exportToFile()">📤 Exporter un fichier de sauvegarde</button>
+        <button class="btn-import" onclick="triggerImport()">📥 Importer un fichier de sauvegarde</button>
+        <input type="file" id="importFile" style="display:none" accept=".json" onchange="importFromFile(event)">
+        <button class="btn-pdf" onclick="window.print()">🖨️ Imprimer / Télécharger en PDF</button>
+    </div>
+
+    <!-- TABLEAU DE SAISIE -->
+    <div class="table-container">
+        <table id="mainTable">
+            <thead>
+                <tr>
+                    <th>N° Table</th>
+                    <th class="name-col">NOM ET PRÉNOMS</th>
+                    <th>SEXE</th>
+                    <th>ÉCOLE DE PROVENANCE</th>
+                    <th>C.E</th>
+                    <th>E.E</th>
+                    <th>EST</th>
+                    <th>ES</th>
+                    <th>MATHS</th>
+                    <th>DICTÉE</th>
+                    <th>EA/VIVANT</th>
+                    <th>COUTURE</th>
+                    <th>EPS</th>
+                    <th class="seuil-col">SEUIL</th>
+                </tr>
+            </thead>
+            <tbody id="studentsBody">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary-tables">
+        <!-- TABLEAU 1: GLOBAL -->
+        <div class="summary-box full-width">
+            <h3>1. PARTICIPATION & RÉUSSITE AU SEUIL (CENTRE)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>CATÉGORIE</th>
+                        <th>G</th>
+                        <th>F</th>
+                        <th>TOTAL</th>
+                        <th>% G</th>
+                        <th>% F</th>
+                        <th>% T</th>
+                    </tr>
+                </thead>
+                <tbody id="synthSeuilBody"></tbody>
+            </table>
+        </div>
+
+        <!-- TABLEAU 2: MATIERES GLOBAL -->
+        <div class="summary-box full-width">
+            <h3>2. RÉUSSITE PAR MATIÈRE (CENTRE)</h3>
+            <table style="font-size: 11px;">
+                <thead>
+                    <tr>
+                        <th rowspan="2">MATIÈRE</th>
+                        <th colspan="6">INSCRITS</th>
+                        <th colspan="6" style="background-color: #0097a7;">ONT ATTEINT LE SEUIL (≥ 10)</th>
+                        <th colspan="6" style="background-color: #00838f;">N'ONT PAS ATTEINT (< 10)</th>
+                    </tr>
+                    <tr>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th>
+                        <th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        
+                        <th class="sub-th-green">G</th><th class="sub-th-green">F</th><th class="sub-th-green">T</th>
+                        <th class="sub-th-green">% G</th><th class="sub-th-green">% F</th><th class="sub-th-green">% T</th>
+                        
+                        <th class="sub-th-red">G</th><th class="sub-th-red">F</th><th class="sub-th-red">T</th>
+                        <th class="sub-th-red">% G</th><th class="sub-th-red">% F</th><th class="sub-th-red">% T</th>
+                    </tr>
+                </thead>
+                <tbody id="synthMatBody"></tbody>
+            </table>
+        </div>
+        
+        <!-- TABLEAU 3: STATISTIQUES PAR ECOLE -->
+        <div class="summary-box full-width">
+            <h3>3. STATISTIQUES GLOBALES PAR ÉCOLE</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="sticky-col">ÉCOLES DU CENTRE</th>
+                        <th colspan="3">INSCRITS</th>
+                        <th colspan="3">ONT COMPOSÉ</th>
+                        <th colspan="3">SEUIL ATTEINT</th>
+                        <th colspan="3">SEUIL NON ATTEINT</th>
+                        <th colspan="3">POURCENTAGES DE RÉUSSITE</th>
+                    </tr>
+                    <tr>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th>
+                        <th class="sub-th-green">G</th><th class="sub-th-green">F</th><th class="sub-th-green">T</th>
+                        <th class="sub-th-red">G</th><th class="sub-th-red">F</th><th class="sub-th-red">T</th>
+                        <th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                    </tr>
+                </thead>
+                <tbody id="synthEcoleBody"></tbody>
+            </table>
+        </div>
+
+        <!-- TABLEAU 4A: MATIERES PAR ECOLE (PARTIE 1) -->
+        <div class="summary-box full-width">
+            <h3>4.A RÉUSSITE PAR MATIÈRE ET PAR ÉCOLE (MOYENNES ≥ 10) - PARTIE 1</h3>
+            <table style="font-size: 10px;">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="sticky-col">ÉCOLES DU CENTRE</th>
+                        <th colspan="6">C.E</th>
+                        <th colspan="6">E.E</th>
+                        <th colspan="6">EST</th>
+                        <th colspan="6">ES</th>
+                        <th colspan="6">MATHS</th>
+                    </tr>
+                    <tr>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                    </tr>
+                </thead>
+                <tbody id="synthEcoleMatBody1"></tbody>
+            </table>
+        </div>
+
+        <!-- TABLEAU 4B: MATIERES PAR ECOLE (PARTIE 2) -->
+        <div class="summary-box full-width">
+            <h3>4.B RÉUSSITE PAR MATIÈRE ET PAR ÉCOLE (MOYENNES ≥ 10) - PARTIE 2</h3>
+            <table style="font-size: 10px;">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="sticky-col">ÉCOLES DU CENTRE</th>
+                        <th colspan="6">DICTÉE</th>
+                        <th colspan="6">EA/VIVANT</th>
+                        <th colspan="6">COUTURE</th>
+                        <th colspan="6">EPS</th>
+                    </tr>
+                    <tr>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                        <th class="sub-th">G</th><th class="sub-th">F</th><th class="sub-th">T</th><th class="sub-th">% G</th><th class="sub-th">% F</th><th class="sub-th">% T</th>
+                    </tr>
+                </thead>
+                <tbody id="synthEcoleMatBody2"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SIGNATURES -->
+    <div class="signature-section">
+        <div class="signature-box">
+            <p class="signature-title"></p>
+        </div>
+        <div class="signature-box">
+            <p>Kokoro, le ....................................... 2026</p>
+            <p class="signature-title">Le Chef Centre</p>
+            <p class="signature-name">Babatundé Benjamin KOTCHONI</p>
+        </div>
+    </div>
+
+    <script>
+        const students = [{"id": "503026S0101", "name": "ADAM Adjibola Haliloulayé", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0102", "name": "ADAM Obo Omonlara Salamatou", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0103", "name": "ADECHINA Olouwa-Fèmi Idjabatou-Laï", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0104", "name": "ADIMI Kingnidé", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0105", "name": "ADIMI Tayéwo", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0106", "name": "ADJAGUELI Célestin", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0107", "name": "AGBO Bravo Junior", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0108", "name": "AGBONON Débora", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0109", "name": "AGBONON Miché", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0110", "name": "AKAKPO Sonagnon Ermane", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0111", "name": "AKOUASSI Olamidé Afoua Océane", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0112", "name": "AKPAKI Akpado Eustache", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0113", "name": "AKPAKI Guida Bolanlé Merveille", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0114", "name": "AKPAKI Yaï Juris", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0115", "name": "AKPO Kadjo Mickaël", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0116", "name": "ALASSANE Olamidé Salifou", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0117", "name": "ASSOGBA Sènan Yvette", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0118", "name": "ATENI Olakounlé Espoir Chancel", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0119", "name": "ATTA Kouami Cyrille", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0120", "name": "ATTOTIN Stanislas", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0121", "name": "BALOGOUN Ayola Gospel", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0122", "name": "BATA Adéchinan-Ola Mohamed Bouhari", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0123", "name": "BIAOU Aristide", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0124", "name": "BIAOU Tayewo Romaric", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0125", "name": "BIAOU Yèba Rèmilokoun Chantale", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0126", "name": "CHABI Adéyèmi Crépin", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0127", "name": "CODJO Evariste", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0128", "name": "CODJO Martin", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0129", "name": "DAGOUE Bola Esther Adrienne", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0130", "name": "DAGOUE Oladoun Olouwatobi Kenneth", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0131", "name": "DIMON Montche Bolatin Merveille", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0132", "name": "DJEGUEDE Akimbi Hamed", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0133", "name": "DOKPEMOU Noëlie Emanuela", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0134", "name": "EDOUVO Peace Richine", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0135", "name": "EKLE Maouchi Bernadin", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0201", "name": "ELEGBE Carmel", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0202", "name": "ELEGBEDE Raimatou", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0203", "name": "FADEGNON Oladé Gilles Grégoire", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0204", "name": "FANOU Bignon Grâce Méola", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0205", "name": "GABA Mirabelle", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0206", "name": "GOGAN Abdoul-Ramane", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0207", "name": "HOSSOU Amos", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0208", "name": "HOUINDO Gislain", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0209", "name": "HOUNKPE Mahounan Gabriel Gibril", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0210", "name": "HOUNKPE Mauricette", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0211", "name": "IDOHOU Adjoua Carmelle", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0212", "name": "IDOHOU Akindé Philippe", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0213", "name": "IDOHOU Akiyo Aridé Casimir", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0214", "name": "IDOHOU Chancelle", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0215", "name": "ISSAKA Moudjibath", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0216", "name": "KAKOU Afoua Maribelle", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0217", "name": "KASSIMI Sessi Urbaine", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0218", "name": "KASSIN Moriayo Innocente", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0219", "name": "KOLOHOU Emmanuel", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0220", "name": "KOUAGOU Abraham", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0221", "name": "KOUAMI Kakou Ruffin", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0222", "name": "KOUAMINAN Léonel Eude", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0223", "name": "KOUHOUNME Mahuclo Evodie", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0224", "name": "KPATA Valentin", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0225", "name": "M'PO N'Dah Jean", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0226", "name": "MALE Géradine", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0227", "name": "NOUWOUIN Bayinkouba Casmir", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0228", "name": "ODJEKOUNLE Francis", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0229", "name": "ODOUN Anasthasie", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0230", "name": "OFFIN Ando Valerie", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0231", "name": "OLAYE Yves", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0232", "name": "OLONI Josiane Prisca", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0233", "name": "OLOUKOI Bonin Romaine", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0234", "name": "OREKAN Ayomidé Aristide", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0235", "name": "SAMBIENI Bienvenue", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0301", "name": "SODJAGO Aubin", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0302", "name": "SODJAGOR Emmanuel", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0303", "name": "SOGBO Bernisse", "sex": "F", "ecole": "EPP GBEDE"}, {"id": "503026S0304", "name": "SOVI-GUIDI Malik Mandan Houngbo Adéchina", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0305", "name": "TAWEMA Moise", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0306", "name": "TAWEMA Saba Débora", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0307", "name": "TAYEWO Orokeyè Armelle", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0308", "name": "TCHATCHABLOUKOU Méchac", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0309", "name": "TCHOKOU Folakè Louise", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0310", "name": "WANDJI Modoukpè Sahara Disfice", "sex": "F", "ecole": "EPP KOKORO"}, {"id": "503026S0311", "name": "WEDJO Jean-Luc", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0312", "name": "WOROU Azimi", "sex": "F", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0313", "name": "YABI Olatundji Gédéon", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0314", "name": "YAÏ Faléti Oladelé Sylvère", "sex": "M", "ecole": "EPP OGBO OGNIBO (EX KOKORO/B)"}, {"id": "503026S0315", "name": "YAMPO Samuel", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0316", "name": "YAO Hubert", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0317", "name": "YAOU Kouaminan Gabriel", "sex": "M", "ecole": "EPP GBEDE"}, {"id": "503026S0318", "name": "ZEWELE Bernadin", "sex": "M", "ecole": "EPP KOKORO"}, {"id": "503026S0319", "name": "ZEWELE Martine", "sex": "F", "ecole": "EPP KOKORO"}];
+        
+        const matieres = ['CE', 'EE', 'EST', 'ES', 'MATHS', 'DICTEE', 'EAVIVANT', 'COUTURE', 'EPS'];
+        const matieresPartie1 = ['CE', 'EE', 'EST', 'ES', 'MATHS'];
+        const matieresPartie2 = ['DICTEE', 'EAVIVANT', 'COUTURE', 'EPS'];
+        
+        let gradesData = {};
+
+        // Normalisation et Initialisation
+        students.forEach(s => {
+            s.ecole = s.ecole.trim();
+            gradesData[s.id] = {};
+            matieres.forEach(m => gradesData[s.id][m] = null);
+        });
+
+        function formatPct(val) {
+            if (isNaN(val) || !isFinite(val) || val === 0) return "0,00%";
+            let truncated = Math.floor(val * 100) / 100;
+            return truncated.toFixed(2).replace('.', ',') + "%";
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('studentsBody');
+            tbody.innerHTML = ""; 
+            
+            students.forEach((s) => {
+                const tr = document.createElement('tr');
+                let inputsHtml = '';
+                
+                matieres.forEach(m => {
+                    const currentVal = gradesData[s.id][m];
+                    const valStr = currentVal !== null ? currentVal : '';
+                    const classColor = currentVal !== null && currentVal < 10 ? 'note-danger' : (currentVal !== null ? 'note-success' : '');
+                    
+                    inputsHtml += `<td>
+                        <input type="number" min="0" max="20" step="0.25" 
+                               class="${classColor}"
+                               value="${valStr}"
+                               data-id="${s.id}" data-mat="${m}" 
+                               oninput="updateGrade('${s.id}', '${m}', this)">
+                    </td>`;
+                });
+
+                tr.innerHTML = `
+                    <td>${s.id}</td>
+                    <td class="name-col">${s.name}</td>
+                    <td>${s.sex}</td>
+                    <td>${s.ecole}</td>
+                    ${inputsHtml}
+                    <td class="seuil-col" id="seuil-${s.id}"></td>
+                `;
+                tbody.appendChild(tr);
+                evaluateSeuil(s.id);
+            });
+            updateSyntheses();
+        }
+
+        function updateGrade(id, mat, inputElement) {
+            let value = inputElement.value;
+            if (value === "") {
+                gradesData[id][mat] = null;
+                inputElement.className = '';
+            } else {
+                let note = parseFloat(value);
+                if (note > 20) { note = 20; inputElement.value = 20; }
+                if (note < 0) { note = 0; inputElement.value = 0; }
+                gradesData[id][mat] = note;
+                
+                if (note < 10) {
+                    inputElement.className = 'note-danger';
+                } else {
+                    inputElement.className = 'note-success';
+                }
+            }
+            evaluateSeuil(id);
+            updateSyntheses();
+        }
+
+        function evaluateSeuil(id) {
+            let count10 = 0;
+            let countComposed = 0;
+            matieres.forEach(m => {
+                if (gradesData[id][m] !== null) {
+                    countComposed++;
+                    if (gradesData[id][m] >= 10) count10++;
+                }
+            });
+
+            const cell = document.getElementById(`seuil-${id}`);
+            if (countComposed > 0) {
+                if (count10 >= 6) {
+                    cell.innerHTML = `<span class="text-green">OUI ${count10}/9</span>`;
+                    gradesData[id].seuilAtteint = true;
+                } else {
+                    cell.innerHTML = `<span class="text-red">NON ${count10}/9</span>`;
+                    gradesData[id].seuilAtteint = false;
+                }
+                gradesData[id].aCompose = true;
+            } else {
+                cell.innerHTML = '';
+                gradesData[id].seuilAtteint = null;
+                gradesData[id].aCompose = false;
+            }
+        }
+
+        function updateSyntheses() {
+            let statsCentre = {
+                inscrits: { M: 0, F: 0 }, composes: { M: 0, F: 0 }, seuilOui: { M: 0, F: 0 }, seuilNon: { M: 0, F: 0 }
+            };
+            let matStatsCentre = {};
+            matieres.forEach(m => matStatsCentre[m] = { composesM: 0, composesF: 0, reussiteM: 0, reussiteF: 0 });
+
+            let ecolesStats = {};
+
+            students.forEach(s => {
+                const sex = s.sex;
+                const ecole = s.ecole;
+
+                if (!ecolesStats[ecole]) {
+                    ecolesStats[ecole] = {
+                        inscrits: { M: 0, F: 0 }, composes: { M: 0, F: 0 }, seuilOui: { M: 0, F: 0 }, seuilNon: { M: 0, F: 0 },
+                        matieresReussies: {},
+                        matieresComposes: {}
+                    };
+                    matieres.forEach(m => {
+                        ecolesStats[ecole].matieresReussies[m] = { M: 0, F: 0 };
+                        ecolesStats[ecole].matieresComposes[m] = { M: 0, F: 0 };
+                    });
+                }
+
+                statsCentre.inscrits[sex]++;
+                ecolesStats[ecole].inscrits[sex]++;
+
+                if (gradesData[s.id].aCompose) {
+                    statsCentre.composes[sex]++;
+                    ecolesStats[ecole].composes[sex]++;
+                    
+                    if (gradesData[s.id].seuilAtteint) {
+                        statsCentre.seuilOui[sex]++;
+                        ecolesStats[ecole].seuilOui[sex]++;
+                    } else {
+                        statsCentre.seuilNon[sex]++;
+                        ecolesStats[ecole].seuilNon[sex]++;
+                    }
+                }
+
+                matieres.forEach(m => {
+                    let note = gradesData[s.id][m];
+                    if (note !== null) {
+                        matStatsCentre[m][`composes${sex}`]++;
+                        ecolesStats[ecole].matieresComposes[m][sex]++;
+                        if (note >= 10) {
+                            matStatsCentre[m][`reussite${sex}`]++;
+                            ecolesStats[ecole].matieresReussies[m][sex]++;
+                        }
+                    }
+                });
+            });
+
+            // TABLEAU 1
+            const tInscrits = statsCentre.inscrits.M + statsCentre.inscrits.F;
+            const tComposes = statsCentre.composes.M + statsCentre.composes.F;
+            const tSeuilOui = statsCentre.seuilOui.M + statsCentre.seuilOui.F;
+            const tSeuilNon = statsCentre.seuilNon.M + statsCentre.seuilNon.F;
+
+            document.getElementById('synthSeuilBody').innerHTML = `
+                <tr>
+                    <td>Inscrits</td>
+                    <td>${statsCentre.inscrits.M}</td><td>${statsCentre.inscrits.F}</td><td>${tInscrits}</td>
+                    <td>${formatPct((statsCentre.inscrits.M/tInscrits)*100)}</td><td>${formatPct((statsCentre.inscrits.F/tInscrits)*100)}</td><td>100,00%</td>
+                </tr>
+                <tr>
+                    <td>Ont composé</td>
+                    <td>${statsCentre.composes.M}</td><td>${statsCentre.composes.F}</td><td>${tComposes}</td>
+                    <td>${formatPct((statsCentre.composes.M/tInscrits)*100)}</td><td>${formatPct((statsCentre.composes.F/tInscrits)*100)}</td><td>${formatPct((tComposes/tInscrits)*100)}</td>
+                </tr>
+                <tr>
+                    <td>Ont atteint le seuil</td>
+                    <td class="text-green">${statsCentre.seuilOui.M}</td><td class="text-green">${statsCentre.seuilOui.F}</td><td class="text-green">${tSeuilOui}</td>
+                    <td>${formatPct((statsCentre.seuilOui.M/statsCentre.composes.M)*100)}</td><td>${formatPct((statsCentre.seuilOui.F/statsCentre.composes.F)*100)}</td><td>${formatPct((tSeuilOui/tComposes)*100)}</td>
+                </tr>
+                <tr>
+                    <td>N'ont pas atteint le seuil</td>
+                    <td class="text-red">${statsCentre.seuilNon.M}</td><td class="text-red">${statsCentre.seuilNon.F}</td><td class="text-red">${tSeuilNon}</td>
+                    <td>${formatPct((statsCentre.seuilNon.M/statsCentre.composes.M)*100)}</td><td>${formatPct((statsCentre.seuilNon.F/statsCentre.composes.F)*100)}</td><td>${formatPct((tSeuilNon/tComposes)*100)}</td>
+                </tr>
+            `;
+
+            // TABLEAU 2: MATIERES GLOBAL
+            let htmlMat = '';
+            matieres.forEach(m => {
+                let s = matStatsCentre[m];
+                let echecM = s.composesM - s.reussiteM;
+                let echecF = s.composesF - s.reussiteF;
+                let totC = s.composesM + s.composesF;
+                let totR = s.reussiteM + s.reussiteF;
+                let totE = echecM + echecF;
+
+                let insM = statsCentre.inscrits.M;
+                let insF = statsCentre.inscrits.F;
+                let insT = insM + insF;
+
+                let nomMat = m === 'EAVIVANT' ? 'EA/VIVANT' : m;
+
+                htmlMat += `<tr>
+                    <td style="text-align:left; font-weight:bold;">${nomMat}</td>
+                    <td>${insM}</td><td>${insF}</td><td style="font-weight:bold;">${insT}</td>
+                    <td>${formatPct((insM/insT)*100)}</td><td>${formatPct((insF/insT)*100)}</td><td style="font-weight:bold;">100,00%</td>
+                    
+                    <td class="text-green">${s.reussiteM}</td><td class="text-green">${s.reussiteF}</td><td class="text-green" style="font-weight:bold;">${totR}</td>
+                    <td class="text-green">${formatPct((s.reussiteM/s.composesM)*100)}</td><td class="text-green">${formatPct((s.reussiteF/s.composesF)*100)}</td><td class="text-green" style="font-weight:bold;">${formatPct((totR/totC)*100)}</td>
+                    
+                    <td class="text-red">${echecM}</td><td class="text-red">${echecF}</td><td class="text-red" style="font-weight:bold;">${totE}</td>
+                    <td class="text-red">${formatPct((echecM/s.composesM)*100)}</td><td class="text-red">${formatPct((echecF/s.composesF)*100)}</td><td class="text-red" style="font-weight:bold;">${formatPct((totE/totC)*100)}</td>
+                </tr>`;
+            });
+            document.getElementById('synthMatBody').innerHTML = htmlMat;
+
+            // TABLEAU 3: ECOLES
+            let htmlEcole = '';
+            for (let e in ecolesStats) {
+                let st = ecolesStats[e];
+                let insT = st.inscrits.M + st.inscrits.F;
+                let compT = st.composes.M + st.composes.F;
+                let ouiT = st.seuilOui.M + st.seuilOui.F;
+                let nonT = st.seuilNon.M + st.seuilNon.F;
+                
+                htmlEcole += `<tr>
+                    <td class="sticky-col" style="text-align:left; font-weight:bold;">${e}</td>
+                    <td>${st.inscrits.M}</td><td>${st.inscrits.F}</td><td style="font-weight:bold;">${insT}</td>
+                    <td>${st.composes.M}</td><td>${st.composes.F}</td><td style="font-weight:bold;">${compT}</td>
+                    <td class="text-green">${st.seuilOui.M}</td><td class="text-green">${st.seuilOui.F}</td><td class="text-green" style="font-weight:bold;">${ouiT}</td>
+                    <td class="text-red">${st.seuilNon.M}</td><td class="text-red">${st.seuilNon.F}</td><td class="text-red" style="font-weight:bold;">${nonT}</td>
+                    <td>${formatPct((st.seuilOui.M/st.composes.M)*100)}</td>
+                    <td>${formatPct((st.seuilOui.F/st.composes.F)*100)}</td>
+                    <td style="font-weight:bold;">${formatPct((ouiT/compT)*100)}</td>
+                </tr>`;
+            }
+            htmlEcole += `<tr class="total-row">
+                <td class="sticky-col" style="text-align:left;">TOTAL CENTRE KOKORO</td>
+                <td>${statsCentre.inscrits.M}</td><td>${statsCentre.inscrits.F}</td><td>${tInscrits}</td>
+                <td>${statsCentre.composes.M}</td><td>${statsCentre.composes.F}</td><td>${tComposes}</td>
+                <td class="text-green">${statsCentre.seuilOui.M}</td><td class="text-green">${statsCentre.seuilOui.F}</td><td class="text-green">${tSeuilOui}</td>
+                <td class="text-red">${statsCentre.seuilNon.M}</td><td class="text-red">${statsCentre.seuilNon.F}</td><td class="text-red">${tSeuilNon}</td>
+                <td>${formatPct((statsCentre.seuilOui.M/statsCentre.composes.M)*100)}</td>
+                <td>${formatPct((statsCentre.seuilOui.F/statsCentre.composes.F)*100)}</td>
+                <td>${formatPct((tSeuilOui/tComposes)*100)}</td>
+            </tr>`;
+            document.getElementById('synthEcoleBody').innerHTML = htmlEcole;
+
+            // TABLEAU 4A: MATIERES PAR ECOLE (PARTIE 1)
+            let htmlEcoleMat1 = '';
+            for (let e in ecolesStats) {
+                let stR = ecolesStats[e].matieresReussies;
+                let stC = ecolesStats[e].matieresComposes;
+                
+                htmlEcoleMat1 += `<tr><td class="sticky-col" style="text-align:left; font-weight:bold;">${e}</td>`;
+                matieresPartie1.forEach(m => {
+                    let rM = stR[m].M, rF = stR[m].F, rT = rM + rF;
+                    let cM = stC[m].M, cF = stC[m].F, cT = cM + cF;
+                    htmlEcoleMat1 += `
+                        <td>${rM}</td><td>${rF}</td><td style="font-weight:bold;">${rT}</td>
+                        <td style="background-color:#fcfcfc; color:#555;">${formatPct((rM/cM)*100)}</td>
+                        <td style="background-color:#fcfcfc; color:#555;">${formatPct((rF/cF)*100)}</td>
+                        <td style="background-color:#fcfcfc; color:#555; font-weight:bold;">${formatPct((rT/cT)*100)}</td>
+                    `;
+                });
+                htmlEcoleMat1 += `</tr>`;
+            }
+            let htmlTotalMatiere1 = `<tr class="total-row"><td class="sticky-col" style="text-align:left;">TOTAL RÉUSSITES CENTRE</td>`;
+            matieresPartie1.forEach(m => {
+                let s = matStatsCentre[m];
+                let rM = s.reussiteM, rF = s.reussiteF, rT = rM + rF;
+                let cM = s.composesM, cF = s.composesF, cT = cM + cF;
+                htmlTotalMatiere1 += `
+                    <td class="text-green">${rM}</td><td class="text-green">${rF}</td><td class="text-green" style="font-weight:bold;">${rT}</td>
+                    <td class="text-green" style="background-color:#e8f5e9;">${formatPct((rM/cM)*100)}</td>
+                    <td class="text-green" style="background-color:#e8f5e9;">${formatPct((rF/cF)*100)}</td>
+                    <td class="text-green" style="background-color:#e8f5e9; font-weight:bold;">${formatPct((rT/cT)*100)}</td>
+                `;
+            });
+            htmlTotalMatiere1 += `</tr>`;
+            htmlEcoleMat1 += htmlTotalMatiere1;
+            document.getElementById('synthEcoleMatBody1').innerHTML = htmlEcoleMat1;
+
+            // TABLEAU 4B: MATIERES PAR ECOLE (PARTIE 2)
+            let htmlEcoleMat2 = '';
+            for (let e in ecolesStats) {
+                let stR = ecolesStats[e].matieresReussies;
+                let stC = ecolesStats[e].matieresComposes;
+                
+                htmlEcoleMat2 += `<tr><td class="sticky-col" style="text-align:left; font-weight:bold;">${e}</td>`;
+                matieresPartie2.forEach(m => {
+                    let rM = stR[m].M, rF = stR[m].F, rT = rM + rF;
+                    let cM = stC[m].M, cF = stC[m].F, cT = cM + cF;
+                    htmlEcoleMat2 += `
+                        <td>${rM}</td><td>${rF}</td><td style="font-weight:bold;">${rT}</td>
+                        <td style="background-color:#fcfcfc; color:#555;">${formatPct((rM/cM)*100)}</td>
+                        <td style="background-color:#fcfcfc; color:#555;">${formatPct((rF/cF)*100)}</td>
+                        <td style="background-color:#fcfcfc; color:#555; font-weight:bold;">${formatPct((rT/cT)*100)}</td>
+                    `;
+                });
+                htmlEcoleMat2 += `</tr>`;
+            }
+            let htmlTotalMatiere2 = `<tr class="total-row"><td class="sticky-col" style="text-align:left;">TOTAL RÉUSSITES CENTRE</td>`;
+            matieresPartie2.forEach(m => {
+                let s = matStatsCentre[m];
+                let rM = s.reussiteM, rF = s.reussiteF, rT = rM + rF;
+                let cM = s.composesM, cF = s.composesF, cT = cM + cF;
+                htmlTotalMatiere2 += `
+                    <td class="text-green">${rM}</td><td class="text-green">${rF}</td><td class="text-green" style="font-weight:bold;">${rT}</td>
+                    <td class="text-green" style="background-color:#e8f5e9;">${formatPct((rM/cM)*100)}</td>
+                    <td class="text-green" style="background-color:#e8f5e9;">${formatPct((rF/cF)*100)}</td>
+                    <td class="text-green" style="background-color:#e8f5e9; font-weight:bold;">${formatPct((rT/cT)*100)}</td>
+                `;
+            });
+            htmlTotalMatiere2 += `</tr>`;
+            htmlEcoleMat2 += htmlTotalMatiere2;
+            document.getElementById('synthEcoleMatBody2').innerHTML = htmlEcoleMat2;
+        }
+
+        // FONCTIONS DE SAUVEGARDE
+        function saveToBrowser() {
+            localStorage.setItem('gradesData_kokoro', JSON.stringify(gradesData));
+            alert("💾 Travail sauvegardé avec succès dans la mémoire de votre navigateur !");
+        }
+
+        function loadFromBrowser() {
+            const saved = localStorage.getItem('gradesData_kokoro');
+            if (saved) {
+                gradesData = JSON.parse(saved);
+                renderTable();
+                alert("🔄 Vos données enregistrées ont été chargées avec succès !");
+            } else {
+                alert("⚠️ Aucune sauvegarde trouvée dans ce navigateur.");
+            }
+        }
+
+        function exportToFile() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(gradesData));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "sauvegarde_notes_kokoro.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function triggerImport() { document.getElementById('importFile').click(); }
+
+        function importFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (typeof importedData === 'object') {
+                        gradesData = importedData;
+                        renderTable();
+                        alert("📥 Fichier de sauvegarde chargé avec succès !");
+                    }
+                } catch (err) {
+                    alert("⚠️ Erreur lors de la lecture du fichier. Assurez-vous qu'il s'agit d'un fichier de sauvegarde valide.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        window.onload = function() {
+            const saved = localStorage.getItem('gradesData_kokoro');
+            if (saved) { gradesData = JSON.parse(saved); }
+            renderTable();
+        };
+    </script>
+</body>
+</html>
